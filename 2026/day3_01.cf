@@ -1,0 +1,30 @@
+package day3_01
+
+import "core:os"
+
+pub fn main() {
+    lines := try os.stdin().read_lines()
+    mut max_len := i64(lines.len())
+    if max_len < i64(lines[1].len()) {
+        max_len = i64(lines[1].len())
+    }
+    mut count := 0
+    for i in 1..max_len {
+        for j in 0..lines.len() {
+            for k in 0..lines[j].len() {
+                if lines[j][k..k + 1] != "#" {
+                    continue
+                }
+                if lines.len() <= j + i || lines[j + i].len() <= k + i {
+                    continue
+                }
+                if lines[j + i][k..k + 1] != "#" || lines[j][k + i..k + i + 1] != "#" || lines[j + i][k + i..k + i + 1] != "#" {
+                    continue
+                }
+                count += 1
+            }
+
+        }
+    }
+    println(count)
+}

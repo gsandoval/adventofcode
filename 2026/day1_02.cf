@@ -1,0 +1,26 @@
+package day01_01
+
+import "core:os"
+
+type pair struct {
+    a i64
+    b i64
+}
+
+pub fn main() {
+    mut freq := make(map[i64]pair)
+    for line in try os.stdin().read_lines() {
+        n := try i64.parse(line)
+        freq[n].a = n
+        freq[n].b += 1
+    }
+    sorted := freq.values().sorted_by(|a, b| a.b < b.b)
+    println(sorted[0].a)
+    println(sorted[1].a)
+    println(sorted[2].a)
+    mut total := 1
+    for i in 0..3 {
+        total *= sorted[i].a
+    }
+    println(total)
+}

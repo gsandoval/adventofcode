@@ -1,0 +1,32 @@
+package day2_02
+
+import "core:os"
+
+pub fn main() {
+    sequence := "roygbv"
+    best_order := "rvbgyo"
+    sequence_len := i64(sequence.len())
+    for line in try os.stdin().read_lines() {
+        mut freq := make(map[str]i64)
+        for i in 0..line.len() {
+            freq[line[i..i + 1]] += 1
+        }
+        mut count := 0
+        mut current_ind := 0
+        for i in 0..sequence_len {
+            letter := best_order[i..i + 1]
+            freq_count := freq[letter]
+            if freq_count > 0 {
+                ind := i64(sequence.index_of(letter) or 0)
+                if ind <= current_ind {
+                    count += sequence_len - current_ind + ind
+                } else {
+                    count += ind - current_ind
+                }
+                current_ind = ind
+                count += (sequence_len * (freq_count - 1))
+            }
+        }
+        println(count)
+    }
+}
