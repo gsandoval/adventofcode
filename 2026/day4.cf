@@ -1,0 +1,88 @@
+package main
+
+import "core:os"
+import "core:fs"
+import "./test_utililities"
+
+fn problem1(lines: []str) -> i64 {
+    mut accum: i64 = 0
+    for line in lines {
+        for pattern_length in 1..=line.length() {
+            mut pattern := line[..pattern_length]
+            mut k := pattern_length
+            mut success := true
+            for k < line.length() {
+                for m in 0..pattern.length() {
+                    if k + m < line.length() && line[k + m] != pattern[m] {
+                        if pattern[m] == '?' {
+                            pattern[m] = line[k + m]
+                        } else if line[k + m] != '?' {
+                            success = false
+                            break
+                        }
+                    }
+                }
+                if !success {
+                    break
+                }
+                k += pattern_length
+            }
+            if success {
+                // println("i: {i+1} Pattern: {pattern} Line: {lines[i]} Accum: {accum} Len: {pattern.length()}")
+                println(str(pattern))
+                accum += i64(pattern.length())
+                break
+            }
+        }
+    }
+    return accum
+}
+
+fn problem2(lines: []str) -> i64 {
+    line := lines.join("")
+    mut accum: i64 = 0
+    for pattern_length in 1..=line.length() {
+        mut pattern := line[..pattern_length]
+        mut k := pattern_length
+        mut success := true
+        for k < line.length() {
+            for m in 0..pattern.length() {
+                if k + m < line.length() && line[k + m] != pattern[m] {
+                    if pattern[m] == '?' {
+                        pattern[m] = line[k + m]
+                    } else if line[k + m] != '?' {
+                        success = false
+                        break
+                    }
+                }
+            }
+            if !success {
+                break
+            }
+            k += pattern_length
+        }
+        if success {
+            // println("i: {i+1} Pattern: {pattern} Line: {lines[i]} Accum: {accum} Len: {pattern.length()}")
+            println(str(pattern))
+            accum += i64(pattern.length())
+            break
+        }
+    }
+    return accum
+}
+
+fn main() {
+    lines := try os.stdin().read_lines()
+    println("result p1: {}", problem1(lines))
+    println("result p2: {}", problem2(lines))
+}
+
+test "day4 p1 - all inputs" | path in (try get_test_input_files("day4")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, problem1(lines))
+}
+
+test "day4 p2 - all inputs" | path in (try get_test_input_files("day4")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, problem2(lines))
+}

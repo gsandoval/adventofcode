@@ -1,0 +1,71 @@
+package main
+
+import "core:os"
+import "core:fs"
+import "./test_utililities"
+
+fn problem1(lines: []str) -> i64 {
+    max_len := lines.length().max(lines[1].length())
+    mut count := 0
+    for i in 1..max_len {
+        for j in 0..lines.length() {
+            for k in 0..lines[j].length() {
+                if lines[j][k] != '#' {
+                    continue
+                }
+                if lines.length() <= j + i || lines[j + i].length() <= k + i {
+                    continue
+                }
+                if lines[j + i][k] != '#' || lines[j][k + i] != '#' || lines[j + i][k + i] != '#' {
+                    continue
+                }
+                count += 1
+            }
+        }
+    }
+    return count
+}
+
+fn problem2(lines: []str) -> i64 {
+    max_len := lines.length().max(lines[1].length())
+    mut count := 0
+    for i in 1..=max_len * 2 {
+        for j in 0..lines.length() {
+            for k in 0..lines[j].length() {
+                if lines[j][k] != '#' {
+                    continue
+                }
+                for m in 0..=max_len * 2 {
+                    if lines.length() <= (j + i + m) || lines[j + i + m].length() <= (k + i) || (k - m) < 0 {
+                        continue
+                    }
+                    println("Checking square at: {j}, {k} with size: {i} and offset: {m}")
+                    println("Bottom left: {j + i + m}, {k + i - m}")
+                    bottom_left := lines[j + i][k - m] == '#'
+                    bottom_right := lines[j + i + m][k + i - m] == '#'
+                    top_right := lines[j + m][k + i] == '#'
+                    if bottom_left && bottom_right && top_right {
+                        count += 1
+                    }
+                }
+            }
+        }
+    }
+    return count
+}
+
+fn main() {
+    lines := try os.stdin().read_lines()
+    println("result p1: {}", problem1(lines))
+    println("result p2: {}", problem2(lines))
+}
+
+test "day3 p1 - all inputs" | path in (try get_test_input_files("day3")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, problem1(lines))
+}
+
+test "day3 p2 - all inputs" | path in (try get_test_input_files("day3")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, problem2(lines))
+}

@@ -1,0 +1,79 @@
+package main
+
+import "core:os"
+import "core:fs"
+import "./test_utililities"
+
+fn problem1(lines: []str) -> i64 {
+    sequence := "roygbv".chars()
+    best_order := "rvbgyo"
+    sequence_len := sequence.length()
+    for line in lines {
+        mut freq := make(map[char]i64)
+        for ch in line {
+            freq[ch] += 1
+        }
+        mut count := 0
+        mut current_ind := 0
+        for letter in best_order {
+            freq_count := freq.get(letter) or 0
+            if freq_count > 0 {
+                ind := i64(sequence.index_of(letter) or 0)
+                if ind <= current_ind {
+                    count += sequence_len - current_ind + ind
+                } else {
+                    count += ind - current_ind
+                }
+                current_ind = ind
+                count += sequence_len * (freq_count - 1)
+            }
+        }
+        return count
+    }
+    return 0
+}
+
+fn problem2(lines: []str) -> i64 {
+    sequence := "roygbv".chars()
+    best_order := "rvbgyo"
+    sequence_len := sequence.length()
+    for line in lines {
+        mut freq := make(map[char]i64)
+        for ch in line {
+            freq[ch] += 1
+        }
+        mut count := 0
+        mut current_ind := 0
+        for letter in best_order {
+            freq_count := freq.get(letter) or 0
+            if freq_count > 0 {
+                ind := i64(sequence.index_of(letter) or 0)
+                if ind <= current_ind {
+                    count += sequence_len - current_ind + ind
+                } else {
+                    count += ind - current_ind
+                }
+                current_ind = ind
+                count += sequence_len * (freq_count - 1)
+            }
+        }
+        return count
+    }
+    return 0
+}
+
+fn main() {
+    lines := try os.stdin().read_lines()
+    println("result p1: {}", problem1(lines))
+    println("result p2: {}", problem2(lines))
+}
+
+test "day2 p1 - all inputs" | path in (try get_test_input_files("day2")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, problem1(lines))
+}
+
+test "day2 p2 - all inputs" | path in (try get_test_input_files("day2")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, problem2(lines))
+}

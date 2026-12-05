@@ -1,0 +1,7 @@
+package utilities
+
+import "core:fs"
+
+pub fn get_test_input_files(day_prefix: str) -> []str! {
+    return (try fs.list_dir(".")).filter(|f| f.starts_with("{day_prefix}_") && f.ends_with(".txt"))
+}

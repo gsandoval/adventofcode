@@ -1,0 +1,145 @@
+package day5
+
+import "core:os"
+import "core:fs"
+import "./test_utililities"
+
+fn eval(num: i64, token_elem: str) -> i64! {
+    if token_elem.starts_with("*") {
+        //println("eval: {} * {}", num, token_elem[1..])
+        return num * (try i64.parse(token_elem[1..]))
+    }
+    if token_elem.starts_with("/") {
+        //println("eval: {} / {}", num, token_elem[1..])
+        return num / (try i64.parse(token_elem[1..]))
+    }
+    if token_elem.starts_with("oct") {
+        mut str_repr := ""
+        mut left := num
+        for left > 0 {
+            str_repr = str(left % 8) + str_repr
+            left /= 8
+        }
+        //println("eval: oct {} -> {}", num, str_repr)
+        if str_repr.length() == 0 {
+            return 0
+        }
+        return try i64.parse(str_repr)
+    }
+    if token_elem.starts_with("bksp") {
+        mut str_repr := str(num)
+        str_repr = str_repr[0..str_repr.length() - 1]
+        mut changed := num
+        if str_repr == "" {
+            changed = 0
+        } else {
+            //println("eval: bksp {} -> {}", num, str_repr)
+            changed = try i64.parse(str_repr)
+        }
+        return changed
+    }
+    if token_elem.contains("->") {
+        parts := token_elem.split("->")
+        assert(parts.length() == 2, "Invalid token: {token_elem}")
+        mut str_repr := str(num)
+        str_repr = str_repr.replace_all(parts[0], parts[1])
+        // println("eval: -> {} -> {}", num, str_repr)
+        return try i64.parse(str_repr)
+    }
+
+    //println("eval: press {} {}", num, str(num) + token_elem)
+    if num == 0 {
+        return try i64.parse(token_elem)
+    }
+    return try i64.parse(str(num) + token_elem)
+}
+
+fn generate_all_sequences_p1(buttons: []str, length_left: i64, trace: str, mut diff_nums: map[str]i64) -> void! {
+    if length_left <= 0 {
+        return
+    }
+
+    for button in buttons {
+        new_trace := trace + "[{button}]"
+        eval_num := try eval(diff_nums[trace], button)
+        /*
+        if new_trace == "[9]" {
+            println("FOUND {eval_num}")
+        }
+        if new_trace == "[9][*9]" {
+            println("FOUND {eval_num}")
+        }
+        if new_trace == "[9][*9][1->9]" {
+            println("FOUND {eval_num}")
+        }
+        */
+        diff_nums[new_trace] = eval_num
+        try generate_all_sequences_p1(buttons, length_left - 1, new_trace, mut diff_nums)
+    }
+}
+
+fn problem1(lines: []str) -> i64! {
+    line := lines[0]
+    mut tokens := line.split(" ")
+    mut diff_nums := make(map[str]i64)
+    for i in 0..tokens.length() {
+        tokens[i] = tokens[i][1..tokens[i].length() - 1]
+    }
+    // println(tokens)
+    diff_nums[""] = 0
+    try generate_all_sequences_p1(tokens, 3, "", mut diff_nums)
+    mut unique_nums := make(map[i64]str)
+    for entry in diff_nums.entries() {
+        unique_nums[entry.value] = entry.key
+    }
+    mut accum := 0
+    for key in unique_nums.keys().sorted() {
+        println("{} -> {}", key, unique_nums[key])
+        accum += key
+    }
+    return accum
+}
+
+fn generate_all_sequences_p2(buttons: []str, trace: str, mut diff_nums: map[str]i64, mut unique_nums: map[i64]bool) -> void! {
+    for button in buttons {
+        new_trace := trace + "[{button}]"
+        eval_num := try eval(diff_nums[trace], button)
+        if str(eval_num).length() <= 4 && !unique_nums.contains(eval_num) {
+            diff_nums[new_trace] = eval_num
+            unique_nums[eval_num] = true
+            try generate_all_sequences_p2(buttons, new_trace, mut diff_nums, mut unique_nums)
+        }
+    }
+}
+fn problem2(lines: []str) -> i64! {
+    line := lines[0]
+    mut tokens := line.split(" ")
+    mut diff_nums := make(map[str]i64)
+    for i in 0..tokens.length() {
+        tokens[i] = tokens[i][1..tokens[i].length() - 1]
+    }
+    diff_nums[""] = 0
+    mut unique_nums := make(map[i64]bool)
+    try generate_all_sequences_p2(tokens, "", mut diff_nums, mut unique_nums)
+    mut accum := 0
+    for key in unique_nums.keys().sorted() {
+        accum += key
+    }
+    return accum
+}
+
+fn main() {
+    lines := try os.stdin().read_lines()
+    println("result p1: {}", try problem1(lines))
+    println("result p2: {}", try problem2(lines))
+}
+
+test "day5 p1 - all inputs" | path in (try get_test_input_files("day5")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, try problem1(lines))
+}
+
+test "day5 p2 - all inputs" | path in (try get_test_input_files("day5")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, try problem2(lines))
+}

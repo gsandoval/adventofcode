@@ -1,0 +1,56 @@
+package main
+
+import "core:os"
+import "core:fs"
+import "./test_utililities"
+
+fn problem1(lines: []str) -> i64! {
+    mut freq := make(map[i64]i64)
+    for line in lines {
+        n := try i64.parse(line)
+        freq[n] += 1
+    }
+    sorted := freq.keys().sorted_by(|a, b| freq[a] > freq[b])
+    println(sorted[0])
+    println(sorted[1])
+    println(sorted[2])
+    mut total := 1
+    for n in sorted[..3] {
+        total *= n
+    }
+    return total
+}
+
+fn problem2(lines: []str) -> i64! {
+    mut freq := make(map[i64]i64)
+    for line in lines {
+        n := try i64.parse(line)
+        freq[n] += 1
+    }
+    sorted := freq.keys().sorted_by(|a, b| freq[a] < freq[b])
+    println(sorted[0])
+    println(sorted[1])
+    println(sorted[2])
+    mut total := 1
+    for n in sorted[..3] {
+        total *= n
+    }
+    return total
+
+}
+
+fn main() {
+    lines := try os.stdin().read_lines()
+    println("result p1: {}", try problem1(lines))
+    println("result p2: {}", try problem2(lines))
+}
+
+test "day1 p1 - all inputs" | path in (try get_test_input_files("day1")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, try problem1(lines))
+}
+
+test "day1 p2 - all inputs" | path in (try get_test_input_files("day1")) | {
+    lines := (try fs.read_text(path)).lines()
+    println("{} -> {}", path, try problem2(lines))
+}
