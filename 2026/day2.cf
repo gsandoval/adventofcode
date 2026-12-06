@@ -1,5 +1,6 @@
 package main
 
+import "core:collections" as c
 import "core:os"
 import "core:fs"
 import "./test_utililities"
@@ -9,7 +10,7 @@ fn problem1(lines: []str) -> i64 {
     best_order := "rvbgyo"
     sequence_len := sequence.length()
     for line in lines {
-        mut freq := make(map[char]i64)
+        mut freq := make(c.Map[char, i64])
         for ch in line {
             freq[ch] += 1
         }
@@ -38,7 +39,7 @@ fn problem2(lines: []str) -> i64 {
     best_order := "rvbgyo"
     sequence_len := sequence.length()
     for line in lines {
-        mut freq := make(map[char]i64)
+        mut freq := make(c.Map[char, i64])
         for ch in line {
             freq[ch] += 1
         }

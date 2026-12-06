@@ -1,11 +1,12 @@
 package main
 
+import "core:collections" as c
 import "core:os"
 import "core:fs"
 import "./test_utililities"
 
 fn problem1(lines: []str) -> i64! {
-    mut freq := make(map[i64]i64)
+    mut freq := make(c.Map[i64, i64])
     for line in lines {
         n := try i64.parse(line)
         freq[n] += 1
@@ -22,7 +23,7 @@ fn problem1(lines: []str) -> i64! {
 }
 
 fn problem2(lines: []str) -> i64! {
-    mut freq := make(map[i64]i64)
+    mut freq := make(c.Map[i64, i64])
     for line in lines {
         n := try i64.parse(line)
         freq[n] += 1
